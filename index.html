@@ -9,9 +9,9 @@
 :root{color-scheme:dark;--lime:#bdff4b;--gold:#ffdb65;--base:#081411;--panel:#11211d;--line:#293c34;--muted:#a4b8ae;--pale:#e2ebe4;--fill:#192c25}
 body{margin:0;background:radial-gradient(ellipse at 46% 0%,#152e23,transparent 68%),var(--base);color:#f8fcf9;min-height:100vh;font:15px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",system-ui,sans-serif;letter-spacing:-.035em;word-break:keep-all}
 button,input{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
-button{border:0;background:none;padding:0;transition:background .15s,border-color .15s,filter .15s,transform .15s}
+button{border:0;background:none;padding:0}
 button:disabled{cursor:default;opacity:.45}
-button:active:not(:disabled){transform:scale(.986)}
+
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 button:hover:not(:disabled){filter:brightness(1.14)}
 h1,h2,h3,p{margin:0}h1,h2,h3,strong,b{font-weight:750}h2{font-size:19px;letter-spacing:-.045em}
@@ -643,22 +643,154 @@ body:has(#atlas[open]){overflow:hidden}
 #suggest #applySuggestion{background:var(--lime);color:var(--base);font-weight:700}
 #suggestion{font-size:14px;line-height:1.6;margin:12px 0 16px}
 @media(max-width:700px){#suggest .scheduleOptions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Interaction patterns adapted for this standalone app from transitions.dev.
+   The exercise renderer and the workout clock run independently of UI motion. */
+:root{--tap:140ms;--shift:240ms;--settle:360ms;--out:cubic-bezier(.2,.8,.2,1)}
+.hero{margin-bottom:14px}
+#home .hero h1{letter-spacing:-.055em}
+#home .meta{font-variant-numeric:tabular-nums}
+#home #demoQuick{justify-self:start;gap:9px}
+#demoQuick svg{width:18px;height:18px}
+#home #suggest summary,#home #motionLibrary summary,#home #progressGuide summary,.research summary{
+ display:flex;align-items:center;gap:9px;list-style:none;min-height:44px;line-height:1.4
+}
+#home summary::-webkit-details-marker{display:none}
+#home summary::after{
+ content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;
+ margin:-4px 5px 0 auto;transform:rotate(45deg)
+}
+#home details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
+#home summary svg{width:19px;height:19px}
+#home #suggest .hint{margin:-5px 0 16px}
+#home #suggest[open],#motionLibrary[open]{border-color:#517861}
+#home #suggest select{min-width:0}
+#home #suggest label{min-width:0}
+#home .course .circle{display:grid;place-items:center;width:20px;height:20px;border:1px solid #648075}
+#home .course[aria-pressed=true] .circle{border-color:var(--lime);background:var(--lime)}
+.course .circle::after{content:"";width:9px;height:5px;border:solid #142b1c;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg) scale(0)}
+.course[aria-pressed=true] .circle::after{transform:translateY(-1px) rotate(-45deg)}
+#home .course[aria-pressed=true]{background:linear-gradient(115deg,#263f27,#1e3528)}
+#home #levels{
+ position:relative;isolation:isolate;background:#0a1d17;border:1px solid #314d41;
+ border-radius:15px;padding:4px;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))
+}
+#levels::before{
+ content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(25% - 5px);
+ background:#284625;box-shadow:inset 0 0 0 1.5px var(--lime);border-radius:10px;
+ transform:translateX(calc(var(--selected,0) * (100% + 4px)));
+ pointer-events:none;z-index:-1
+}
+#levels .lv{background:transparent;border:0;color:#c2d8cd}
+#levels .lv[aria-pressed=true],#levels .lv[aria-pressed=true] small{color:var(--lime)}
+#levels .lv[aria-pressed=true] .bars i:not(.on){background:#53734a}
+#levels .lv:focus-visible{outline-offset:1px}
+#home #dose{margin:12px 0 5px;line-height:1.45}
+.doseTrack{display:flex;gap:3px;height:7px;overflow:hidden;border-radius:8px}
+.doseTrack i{background:var(--part);border-radius:2px;flex:1 1 0}
+.doseLabels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:9px}
+.doseLabels>span{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:#cee1d8}
+.doseLabels b{color:#fff;font-size:14px}
+.doseLabels span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--part)}
+#dose :nth-child(1){--part:#67d7c7}#dose :nth-child(2){--part:var(--lime)}#dose :nth-child(3){--part:#f4c764}
+#home #blocks .block{scroll-margin-bottom:90px}
+#home .startWrap{background:linear-gradient(transparent,#11231e 18%);padding-top:14px}
+#home .moveLink,#posterGrid button{overflow:hidden}
+#home #start,#pause{font-variant-numeric:tabular-nums}
+#home .course:focus-visible,#home summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#run .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#run #seconds,#run #timeLeft,#stats{font-variant-numeric:tabular-nums}
+#finish .resultMark{display:inline-grid;place-items:center;width:78px;height:78px;border-radius:50%;color:var(--lime);background:#253f29;border:1px solid #4e7135}
+#finish .resultMark svg{width:38px;height:38px}
+#finish.complete .resultMark{background:var(--lime);color:#142c1a;border:0;box-shadow:0 0 0 8px #bdff5012}
+#finish.complete .resultMark svg{width:46px;height:46px;stroke-width:2.6}
+#finish h2{margin-top:22px}
+#finish #stats{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:18px 6px;color:#bfd7cd;font-size:14px}
+#finish #stats div+div{border-left:1px solid #395346}
+@media(max-width:960px){
+ .doseLabels>span{display:block;font-size:12px}
+ .doseLabels span::before{display:inline-block;margin:0 5px 1px 0}
+ .doseLabels b{display:block;font-size:15px;margin-top:2px}
+}
+@media(max-width:800px){
+ #home .startWrap{background:linear-gradient(transparent,#081411 18%);padding-top:12px}
+ .hero{margin-bottom:12px}
+}
+@media(max-width:540px){
+ #home .hero h1{font-size:clamp(23px,6.8vw,32px);line-height:1.22;margin:10px 0 14px}
+ #home .hero em{display:block}
+ #home .hero:after{background:linear-gradient(90deg,#091a15 0%,#091a15bd 38%,transparent 68%),linear-gradient(0deg,#091a15 3%,transparent 40%)}
+ #home .course{gap:8px}
+ #home #suggest{padding-inline:12px}
+}
+@media(max-width:365px){
+ #home .course .circle{width:16px;height:16px}
+ #home .course .icon{width:28px;height:30px}
+ #home .course b{font-size:14px}
+ #home .course small{font-size:11px}
+ #home #suggest summary{font-size:14px}
+ #home .meta{font-size:10px;gap:5px}
+}
+@media(hover:hover) and (pointer:fine){
+ #levels .lv[aria-pressed=false]:hover{background:#2f5b463d;color:white}
+ .course[aria-pressed=false]:hover{border-color:#699a83}
+ .moveLink:hover svg,.anatomyOpen:hover i{transform:translateX(3px)}
+}
+@keyframes uiRise{from{opacity:0;transform:translateY(7px)}}
+@keyframes uiSwap{from{opacity:.4;transform:scale(.8) rotate(-12deg)}}
+@keyframes uiAdded{from{background-color:#416230;color:#fff;box-shadow:inset 0 0 0 1px var(--lime)}}
+@keyframes uiPhase{from{transform:translateY(3px);opacity:.72}}
+@keyframes uiDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes uiSuccess{from{transform:scale(.78);opacity:.6}70%{transform:scale(1.05)}}
+@media(prefers-reduced-motion:no-preference){
+ button{transition:background-color var(--tap),border-color var(--tap),color var(--tap),filter var(--tap),transform var(--tap) var(--out)}
+ button:active:not(:disabled){transform:scale(.977)}
+ #levels::before,#home summary::after,.course .circle::after,.moveLink svg,.anatomyOpen i{transition:transform var(--shift) var(--out)}
+ .course .icon,.course .circle{transition:background-color var(--shift),color var(--shift),border-color var(--shift)}
+ .block>*:not(input){transition:opacity var(--tap)}
+ .doseTrack i{transition:flex-grow var(--settle) var(--out)}
+ #phase span{display:block;animation:uiPhase var(--shift) var(--out)}
+ #pause svg{animation:uiSwap var(--shift) var(--out)}
+ #pause span{animation:uiPhase var(--shift) var(--out)}
+ #add.confirmed{animation:uiAdded var(--settle) var(--out)}
+ #finish:not([hidden]) #stats{animation:uiRise var(--settle) var(--out)}
+ #finish.complete:not([hidden]) .resultMark{animation:uiSuccess var(--settle) var(--out)}
+ #finish.complete .resultMark path{stroke-dasharray:1;animation:uiDraw var(--settle) var(--out) 90ms both}
+ #home #timedNote:not([hidden]){animation:uiRise var(--shift) var(--out)}
+ #home #motionLibrary[open] #posterGrid button{animation:uiRise var(--shift) var(--out) var(--delay,0ms) backwards}
+ /* Keep native focus, Escape, and immediate close semantics. */
+ dialog{transition:opacity var(--tap),scale var(--shift) var(--out);opacity:0;scale:.97}
+ dialog[open]{opacity:1;scale:1}
+ dialog::backdrop{transition:opacity var(--tap)}
+ @starting-style{dialog[open]{opacity:0;scale:.97}dialog[open]::backdrop{opacity:0}}
+ @supports (interpolate-size:allow-keywords) and selector(details::details-content){
+  #home details::details-content{
+   interpolate-size:allow-keywords;height:0;overflow:clip;opacity:0;
+   transition:height var(--shift) var(--out),opacity var(--tap),content-visibility var(--shift) allow-discrete
+  }
+  #home details[open]::details-content{height:auto;opacity:1}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ button{transition:none}
+ button:active:not(:disabled){transform:none}
+ .moveLink:hover svg,.anatomyOpen:hover i{transform:none}
+}
 </style></head><body>
 <main>
 <section id="home">
 <header class="hero">
 <div class="flex kicker"><i></i> SOLO  /  FOOTBALL TRAINING</div>
-<h1 id="appTitle" tabindex="-1" aria-label="⚽ 축구 홈트레이닝 따라하기"><span class="ball">⚽</span>축구 홈트레이닝 <em>따라하기</em></h1>
+<h1 id="appTitle" tabindex="-1">축구 홈트레이닝 <em>따라하기</em></h1>
 <div class="meta" id="meta" aria-live="polite"></div></header>
 <div class="weekBox">
  <div class="weekTitle"><div><b>이번 주 활동</b> <strong id="weekCount"></strong></div>
  <label>목표 <select id="dayGoal" aria-label="주간 활동일 목표"><option value="1">주 1일</option><option value="2">주 2일</option><option value="3">주 3일</option><option value="4">주 4일</option><option value="5">주 5일</option><option value="6">주 6일</option><option value="7">주 7일</option></select></label></div>
  <div id="weekDays"></div><div class="weekInfo"><span id="weekNote"></span><button id="clearLog" hidden>기록 지우기</button></div>
- <button id="demoQuick" type="button" aria-haspopup="dialog"><span aria-hidden="true">▶</span>한 동작씩 천천히 연습하기</button>
+<button id="demoQuick" type="button" aria-haspopup="dialog" data-i="play">한 동작씩 천천히 연습하기</button>
  <button id="resumeSession" type="button" hidden></button>
 </div>
 <details id="suggest">
- <summary>오늘 일정에 맞춰 운동 고르기</summary>
+ <summary data-i="calendar">오늘 일정에 맞춰 운동 고르기</summary>
  <div class="scheduleOptions">
   <label>운동할 시간<select id="budget"><option value="7">7분</option><option value="10" selected>10분</option><option value="15">15분</option><option value="20">20분</option><option value="30">30분</option></select></label>
   <label>다음 경기<select id="match"><option value="later">이틀 이상 뒤·미정</option><option value="soon">내일</option><option value="today">오늘</option></select></label>
@@ -688,9 +820,15 @@ body:has(#atlas[open]){overflow:hidden}
 <div class="row"><h2 class="heading flex" data-i="list">운동 구성</h2><span class="total" id="count"></span></div>
 <button type="button" class="anatomyOpen" id="seeMuscles" aria-haspopup="dialog">
 <span id="filmPoster"></span><span><b>14개 동작 연속 재생</b><small>전체 시범 · 느린 재생</small></span><i data-i="play"></i></button>
-<details id="motionLibrary"><summary>그림으로 동작 찾기 · 14개</summary><div id="posterGrid"></div></details>
+<details id="motionLibrary"><summary data-i="grid">그림으로 동작 찾기 · 14개</summary><div id="posterGrid"></div></details>
 <div id="timedNote" hidden><span></span><button id="restorePlan" type="button">내 구성으로</button></div>
-<p class="checkline" id="checkline">포함할 운동을 체크하세요. 동작을 누르면 해당 시범부터 시작해요.</p><p id="dose"></p><div id="blocks"></div><div id="notice"></div><div class="startWrap"><button id="inspectPlan" aria-controls="plan">구성 보기 ↓</button><button class="action" id="start" data-i="play">운동 시작</button></div>
+<p class="checkline" id="checkline">포함할 운동을 체크하세요. 동작을 누르면 해당 시범부터 시작해요.</p>
+<div id="dose">
+ <div class="doseTrack" aria-hidden="true"><i></i><i></i><i></i></div>
+ <div class="doseLabels"><span>몸풀기 <b></b></span><span>본운동 <b></b></span><span>준비·휴식 <b></b></span></div>
+ <p hidden>한 가지 이상 선택해 주세요.</p>
+</div>
+<div id="blocks"></div><div id="notice"></div><div class="startWrap"><button id="inspectPlan" aria-controls="plan">구성 보기 ↓</button><button class="action" id="start" data-i="play">운동 시작</button></div>
 </section></div>
 <p class="foot" data-i="info">애니메이션 시범은 배경이 고정되며 인터넷 없이도 사용할 수 있어요. 실제 영상은 YouTube에서 재생하고, 내 영상은 이 탭에서만 사용해요.</p>
 <details class="research"><summary>운동을 고른 근거와 권장 사용법</summary><p>3D와 2D 시범을 바꿔 볼 수 있습니다. 아래 참고 자료와 세트·횟수·동작 변형이 다를 수 있어요. 3D 화면을 좌우로 끌면 시점이 바뀝니다. ‘자세선 켜기’를 누르면 정렬을 확인할 위치가 표시됩니다. ‘대표 자세’ 또는 ‘자세 사진’으로 멈춰서 확인해요. 참고 사진은 지지하는 쪽이나 다리 위치가 시범과 다를 수 있어요. ‘내 영상’은 작은 수평·수직 흔들림을 줄여요. 회전이나 줌, 큰 이동은 남을 수 있어요. 시범 영상은 동작 참고용으로, 속도와 좌우 순서는 앱의 안내를 따르세요. 건강한 성인의 축구 보조 운동입니다. 처음에는 기초 체력 1단계부터 주 2일, 하루 한 코스를 예로 시작하세요. 하체와 코어 중심의 보강 운동이며 전신 근력 운동이나 경기장 준비 운동을 모두 대신하지는 않아요. 세트·휴식·단계와 코어 순환은 집에서 쓰기 위한 예시로 구성했습니다. 축구 일정과 피로에 따라 쉬거나 블록을 줄이세요. 준비 운동을 빼면 먼저 가볍게 몸을 데우세요.</p><div id="evidence"></div></details>
@@ -707,7 +845,7 @@ body:has(#atlas[open]){overflow:hidden}
 <div id="status"></div><div id="liveGauge" hidden></div></div>
 <ul id="tips"></ul><div id="nextline"></div><div id="liveRef"></div>
 </section></div></section>
-<section class="panel" id="finish" hidden><span class="lime" data-i="cup"></span><h2 id="doneTitle" tabindex="-1">운동 완료!</h2><p class="sub" id="summary"></p><div class="center" id="stats"></div><p id="weekResult"></p><button class="action" id="repeat" data-i="again">다시 운동하기</button><button class="flex home" id="reset" data-i="back">처음 화면으로</button></section>
+<section class="panel" id="finish" hidden><span class="resultMark" aria-hidden="true"></span><h2 id="doneTitle" tabindex="-1">운동 완료!</h2><p class="sub" id="summary"></p><div class="center" id="stats"></div><p id="weekResult"></p><button class="action" id="repeat" data-i="again">다시 운동하기</button><button class="flex home" id="reset" data-i="back">처음 화면으로</button></section>
 </main>
 <dialog id="atlas" aria-label="축구 홈트 전신 동작 시범">
  <div class="film"><canvas id="filmArt" width="810" height="1440" role="img" aria-label="운동 순서와 실시간 동작 안내"></canvas>
@@ -4834,7 +4972,15 @@ function refreshTotals(){
  const warm=queue.reduce((s,m)=>s+(m.key==='warm'?m.w:0),0);
  const main=queue.reduce((s,m)=>s+(m.key==='warm'?0:m.w),0);
  const rest=duration(queue)-main-warm;
- $('dose').textContent=n?[warm?'몸풀기 '+shortTime(warm):'',main?'본운동 '+shortTime(main):'본운동 없음','준비·휴식 '+shortTime(rest)].filter(Boolean).join(' · '):'한 가지 이상 선택해 주세요.';
+ const chart=$('dose');
+ chart.querySelector('p').hidden=!!n;
+ chart.querySelector('.doseTrack').hidden=chart.querySelector('.doseLabels').hidden=!n;
+ const parts=chart.querySelectorAll('i'),values=chart.querySelectorAll('b');
+ [warm,main,rest].forEach((seconds,i)=>{
+   parts[i].style.flexGrow=seconds;
+   parts[i].hidden=!seconds;
+   values[i].textContent=seconds?shortTime(seconds):'없음'
+ });
  $('count').textContent=timed?n+'개 블록':n+' / '+groups.length+'개 선택';
  $('timedNote').hidden=!timed;
  $('checkline').hidden=timed;
@@ -4870,8 +5016,13 @@ function doseText(m){
 }
 function render(){
  refreshTotals();suggest();
- $('courses').innerHTML=titles.map((t,i)=>'<button class="course flex" data-course="'+i+'" aria-pressed="'+(i===course)+'"><span class="icon">'+icon(['level','layers','cup'][i])+'</span><span><b>'+t+'</b><small>'+details[i]+'</small></span><span class="circle"></span></button>').join('');
- $('levels').innerHTML=levels.map((t,i)=>'<button class="lv" data-level="'+i+'" aria-pressed="'+(level===i)+'"><span class="bars">'+[5,9,13,17].map((v,j)=>'<i class="'+(j<=i?'on':'')+'" style="height:'+v+'px"></i>').join('')+'</span><b>'+(i+1)+'단계</b><small>'+t+'</small></button>').join('');
+ if(!$('courses').childElementCount)$('courses').innerHTML=titles.map((t,i)=>'<button class="course flex" data-course="'+i+'" aria-pressed="'+(i===course)+'"><span class="icon">'+icon(['level','layers','cup'][i])+'</span><span><b>'+t+'</b><small>'+details[i]+'</small></span><span class="circle"></span></button>').join('');
+ if(!$('levels').childElementCount)$('levels').innerHTML=levels.map((t,i)=>'<button class="lv" data-level="'+i+'" aria-pressed="'+(level===i)+'"><span class="bars">'+[5,9,13,17].map((v,j)=>'<i class="'+(j<=i?'on':'')+'" style="height:'+v+'px"></i>').join('')+'</span><b>'+(i+1)+'단계</b><small>'+t+'</small></button>').join('');
+ // Keep buttons mounted so focus and the sliding level indicator survive changes.
+ $('levels').style.setProperty('--selected',level);
+ for(const [id,current] of [['courses',course],['levels',level]]){
+   Array.from($(id).children).forEach((button,i)=>button.setAttribute('aria-pressed',i===current))
+ }
  $('blocks').innerHTML=groups.map((g,i)=>{
  let on=!planSpec.skip.includes(g.key);
  const exercises=g.unique.map(m=>'<button type="button" class="moveLink" data-view="'+i+'" data-move="'+m.id+'" aria-haspopup="dialog">'+posterImage(m.id,m.side)+'<span><b>'+m.name+'</b><small>'+doseText(m)+'</small></span>'+icon('play')+'</button>').join('');
@@ -4880,7 +5031,7 @@ function render(){
  }).join('');
  if(!$('posterGrid').childElementCount){
    $('filmPoster').innerHTML=posterImage(mountDemo.reel.order[0]);
-   $('posterGrid').innerHTML=mountDemo.reel.order.map(id=>'<button type="button" data-library="'+id+'" aria-haspopup="dialog">'+posterImage(id)+'<b>'+M[id].name+'</b></button>').join('')
+   $('posterGrid').innerHTML=mountDemo.reel.order.map((id,i)=>'<button type="button" style="--delay:'+Math.min(i,5)*24+'ms" data-library="'+id+'" aria-haspopup="dialog">'+posterImage(id)+'<b>'+M[id].name+'</b></button>').join('')
  }
  $('evidence').innerHTML=['strength','ankle','core','warm','add','band','program','recovery'].map(source).join('')
 }
@@ -6358,8 +6509,13 @@ function enter(i,p,now,restLeft){
 }
 function buttons(){
  $('run').classList.toggle('pause',paused);$('advance').disabled=paused;
- $('phase').textContent=paused?'일시정지 · '+stages[phase]:stages[phase];
- $('pause').innerHTML=paused?icon('play')+'계속하기':icon('pause')+'일시정지'
+ const label=document.createElement('span');
+ label.textContent=paused?'일시정지 · '+stages[phase]:stages[phase];
+ $('phase').replaceChildren(label);
+ if($('pause').dataset.paused!==String(paused)){
+   $('pause').dataset.paused=paused;
+   $('pause').innerHTML=icon(paused?'play':'pause')+'<span>'+(paused?'계속하기':'일시정지')+'</span>'
+ }
 }
 function tick(){
  if(!active)return;
@@ -6410,6 +6566,9 @@ function skip(delta){
 function shutdown(){stopMotion();active=false;clearInterval(ticker);stopVoice();unlock()}
 function finish(){
  let early=completed.size<queue.length;bookmark(true);shutdown();screen('finish');$('doneTitle').textContent=completed.size===queue.length?'운동 완료!':'운동을 마쳤어요';
+ $('finish').classList.toggle('complete',!early);
+ $('finish').querySelector('.resultMark').innerHTML=early?icon('time'):
+   '<svg viewBox="0 0 24 24"><path pathLength="1" d="M4 12.5l5 5L20 6.5"/></svg>';
  const hadMain=[...completed].some(i=>queue[i]?.key!=='warm');
  const nextStep=early?'끝까지 마친 순서만 완료로 기록했어요.':hadMain?'서서히 호흡을 가다듬고, 다음 운동 전에는 피로가 남았는지 확인하세요.':'오늘은 몸풀기를 마쳤어요. 본운동은 포함되지 않았어요.';
  $('summary').textContent=planLabel(runSpec)+' · '+nextStep;
@@ -6433,8 +6592,13 @@ $('add').onclick=()=>{
    m.w+=amount;if(m.reps)m.reps++;
    if(workAtStart)workAtStart+=amount
  }
- schedule();bookmark();tick()
+ schedule();bookmark();tick();
+ const add=$('add');
+ if(!window.matchMedia('(prefers-reduced-motion: no-preference)').matches)return;
+ add.classList.add('confirmed');
+ for(const effect of add.getAnimations?.()||[])if(effect.animationName==='uiAdded')effect.currentTime=0
 };
+$('add').onanimationend=$('add').onanimationcancel=()=>$('add').classList.remove('confirmed');
 document.addEventListener('keydown',e=>{
  if(!active||$('quitDialog').open||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,summary,.clipUI,video'))return;
  if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();pause()}

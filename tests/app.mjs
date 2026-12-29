@@ -42,6 +42,58 @@ const open = async (webgl = true) => {
   return { browser, page, ctx }
 }
 
+async function interactions(p) {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await p.emulateMedia({ reducedMotion })
+    await p.reload()
+    const sliding = await p.evaluate(() => {
+      const levels = document.querySelector('#levels')
+      const last = levels.querySelector('[data-level="3"]')
+      const indicator = () => getComputedStyle(levels, '::before').transform
+      const start = indicator()
+      last.focus()
+      last.click()
+      const animating = levels
+        .getAnimations({ subtree: true })
+        .some((a) => a.transitionProperty === 'transform')
+      for (const a of document.getAnimations()) a.finish()
+      const end = indicator()
+      return { animating, moved: end !== start, focus: document.activeElement === last }
+    })
+    assert.deepEqual(sliding, {
+      animating: reducedMotion === 'no-preference',
+      moved: true,
+      focus: true,
+    })
+    for (const level of [2, 3, 1, 0]) await click(p, '[data-level="' + level + '"]')
+    assert.equal(await p.getAttribute('#levels [aria-pressed=true]', 'data-level'), '0')
+    await click(p, '#suggest summary')
+    await p.selectOption('#match', 'today')
+    await click(p, '#applySuggestion')
+    assert.equal(await p.locator('.doseTrack i:visible').count(), 2)
+    assert.equal(await text(p, '.doseLabels span:nth-child(2) b'), '없음')
+    await click(p, '#restorePlan')
+    assert.equal(await p.locator('.doseTrack i:visible').count(), 3)
+    await p.locator('#demoQuick').focus()
+    await p.keyboard.press('Enter')
+    await p.keyboard.press('Escape')
+    assert(await p.locator('#preview').isHidden())
+    assert(await p.locator('#demoQuick').evaluate((el) => el === document.activeElement))
+    await click(p, '#start')
+    await click(p, '#pause')
+    await click(p, '#add')
+    await click(p, '#add')
+    await p.clock.fastForward(2000)
+    assert.equal(await text(p, '#seconds'), '25')
+    if (reducedMotion === 'reduce')
+      assert.equal(await p.evaluate(() => document.getAnimations().length), 0)
+    await click(p, '#exit')
+    await click(p, '#quitFinish')
+    assert.equal(await p.locator('#finish.complete').count(), 0)
+    await click(p, '#reset')
+  }
+  console.log('level transition, rapid input, time chart, Escape, focus and reduced motion')
+}
 async function thumbnails() {
   const { browser, page } = await open(false)
   try {
@@ -270,6 +322,7 @@ async function workout() {
     await click(p, '#start')
     await p.clock.fastForward(355000)
     assert.equal(await text(p, '#doneTitle'), '운동 완료!')
+    assert(await p.isVisible('#finish.complete .resultMark path'))
     console.log('36 presets, 5 time budgets, full routine')
     const d = await page('#demo')
     await d.clock.fastForward(250)
@@ -343,6 +396,9 @@ async function preview() {
 }
 const { browser, page } = await open(false)
 try {
+  const ui = await page()
+  await interactions(ui)
+  await ui.close()
   await checkProgram(await page())
 } finally {
   await browser.close()
