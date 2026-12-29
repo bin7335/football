@@ -1,17 +1,9 @@
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
+import { executablePath } from './browser.mjs'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 
 const url = 'https://training.test/'
-const exe =
-  process.env.CHROME_PATH ||
-  [
-    'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-  ].find((x) => fs.existsSync(x))
 const errors = []
 const click = (p, s) =>
   p
@@ -24,7 +16,7 @@ const stop = async (p) => {
 }
 const open = async (webgl = true) => {
   const browser = await chromium.launch({
-    executablePath: exe,
+    executablePath,
     args: ['--mute-audio', ...(webgl ? ['--enable-unsafe-swiftshader'] : ['--disable-webgl'])],
   })
   const ctx = await browser.newContext({
@@ -49,6 +41,93 @@ const open = async (webgl = true) => {
   return { browser, page, ctx }
 }
 
+async function thumbnails() {
+  const { browser, page } = await open(false)
+  try {
+    const p = await page()
+    await click(p, '#motionLibrary summary')
+    for (const width of [320, 390, 768, 1024, 1366]) {
+      await p.setViewportSize({ width, height: 800 })
+      assert(
+        await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        'home overflow ' + width,
+      )
+    }
+    await p.setViewportSize({ width: 390, height: 844 })
+    const photos = await p.evaluate(async () => {
+      const images = [...document.querySelectorAll('#posterGrid img')]
+      await Promise.all(images.map((img) => img.decode()))
+      return {
+        unique: new Set(images.map((img) => img.src)).size,
+        offline: images.every(
+          (img) =>
+            img.src.startsWith('data:image/webp') &&
+            img.naturalWidth === 360 &&
+            img.naturalHeight === 240,
+        ),
+      }
+    })
+    assert.deepEqual(photos, { unique: 14, offline: true })
+    for (const tile of await p.locator('[data-library]').all()) {
+      const name = await tile.innerText()
+      await tile.click()
+      assert((await text(p, '#previewName')).startsWith(name), 'preview ' + name)
+      assert(await p.isVisible('#demoRef .formLink'))
+      if (await p.isVisible('#switchSide')) {
+        assert.match(await text(p, '#previewName'), /오른쪽/)
+        await click(p, '#switchSide')
+        assert.match(await text(p, '#previewName'), /왼쪽/)
+        await click(p, '#demoMsg button:last-child')
+        assert(await p.isVisible('#sample .stillStage .motionPoster'))
+        assert(
+          await p.evaluate(
+            () => document.querySelector('#sample .stillStage img').src === posters[player.m.id + '-L'],
+          ),
+        )
+        await click(p, '#demoMsg button:nth-last-child(2)')
+        assert(await p.isVisible('#sample .stillStage .photo'))
+      }
+      await click(p, '#closePreview')
+      await p.clock.fastForward(80)
+    }
+    await click(p, '#motionLibrary summary')
+    const covered = new Set()
+    for (const [course, level, core] of [
+      [0, 0, 0],
+      [1, 2, 1],
+      [2, 2, 2],
+    ]) {
+      for (const [name, n] of Object.entries({ course, level, core }))
+        await click(p, '[data-' + name + '="' + n + '"]')
+      for (const tile of await p.locator('[data-move]').all()) {
+        const id = await tile.getAttribute('data-move')
+        const name = await tile.locator('b').innerText()
+        await tile.click()
+        assert((await text(p, '#previewName')).startsWith(name), 'block ' + name)
+        assert(
+          await p.evaluate((id) => {
+            const m = player.m
+            const el = document.querySelector('[data-move="' + id + '"] img')
+            return (
+              m.id === Number(id) &&
+              el.naturalWidth > 0 &&
+              el.src === posters[id + (m.both ? '-L' : '')] &&
+              (!m.both || m.side.startsWith('왼'))
+            )
+          }, id),
+          'poster and starting side ' + name,
+        )
+        covered.add(id)
+        await click(p, '#closePreview')
+        await p.clock.fastForward(80)
+      }
+    }
+    assert.equal(covered.size, 14)
+    console.log('20 offline posters, library, per-motion links and selected side')
+  } finally {
+    await browser.close()
+  }
+}
 async function workout() {
   const { browser, page } = await open(false)
   try {
@@ -205,6 +284,27 @@ async function preview() {
   try {
     const p = await page('#demo')
     await p.waitForFunction(() => window.trainer.ready, null, { polling: 100 })
+    const clipped = await p.evaluate(() => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 600
+      canvas.height = 400
+      const c = canvas.getContext('2d', { willReadFrequently: true })
+      const failures = []
+      for (const id of [2, 3])
+        for (const angle of [150, 180, 210])
+          for (const right of [true, false]) {
+            if (!window.trainer.render(c, { id, right, progress: 0.5, entry: 1 }, false, angle))
+              throw Error('3D unavailable')
+            const pixels = c.getImageData(0, 398, 600, 2).data
+            let dark = 0
+            for (let i = 0; i < pixels.length; i += 4) {
+              if (Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) < 125) dark++
+            }
+            if (dark > 3) failures.push({ id, angle, right })
+          }
+      return failures
+    })
+    assert.deepEqual(clipped, [], 'plank cropped at bottom edge')
     const names = new Set()
     for (let i = 0; i < 14; i++) {
       await p.locator('#seekPose').fill('740')
@@ -238,6 +338,7 @@ async function preview() {
     await browser.close()
   }
 }
+await thumbnails()
 await workout()
 await preview()
 assert.deepEqual(errors, [])

@@ -112,8 +112,8 @@ export function rig(scene) {
     const toeAngle = rise * 30,
       heel = 0.118 * Math.cos(rad * toeAngle) + 0.162 * Math.sin(rad * toeAngle)
     const footZ = 0.171 * (1 - Math.cos(rad * toeAngle)) + 0.118 * Math.sin(rad * toeAngle)
-    let lean = 4 + 34 * squat,
-      hip = v(0, 0.89 - 0.345 * squat, -0.015 - 0.226 * squat)
+    let lean = 4 + 32 * squat,
+      hip = v(0, 0.905 - 0.305 * squat, -0.015 - 0.217 * squat)
     if (bird) {
       lean = 77.45
       hip = v(-side * 0.026 * reach, 0.45, -0.21)
@@ -121,22 +121,24 @@ export function rig(scene) {
     if (step) {
       lean = (band ? 21 : 10) + 2 * wave
       hip = v(
-        half * (move - 0.5) * (band ? 0.29 : 0.38),
-        (band ? 0.77 : 0.85) - 0.035 * wave,
-        band ? -0.14 : -0.068,
+        half * (move - 0.5) * (band ? 0.22 : 0.32),
+        (band ? 0.805 : 0.877) - 0.018 * wave,
+        band ? -0.13 : -0.055,
       )
     }
     if (id === 28) {
       lean = 4
-      hip = v(-half * 0.048 * wave, 0.883 + 0.019 * wave, 0)
+      // The first swing is the right foot (-X). Load the left foot (+X).
+      hip = v(half * 0.085 * wave, 0.894 + 0.011 * wave, 0)
     }
     if (wall) {
       lean = 4
-      hip = v(side * 0.072 * shift, heel + 0.776, footZ - 0.026)
+      hip = v(side * 0.092 * shift, heel + 0.792 - 0.002 * shift, footZ - 0.02)
     }
     if (supine) {
-      lean = -89 - 28 * bridge
-      hip = v(0, 0.114, -0.41).sub(v(0, 0.533, -0.025).applyQuaternion(xrot(lean)))
+      // Rotate around the shoulder girdle, keeping it on the mat.
+      lean = -89 - 24.7 * bridge
+      hip = v(0, 0.13 + 0.214 * bridge, 0.123 - 0.048 * bridge)
     }
     if (plank) {
       lean = 85 + 4 * (1 - entry)
@@ -159,7 +161,7 @@ export function rig(scene) {
           : xrot(
               supine
                 ? n === 'Neck'
-                  ? -117 + 18 * bridge
+                  ? -130 + 35 * bridge
                   : -92
                 : bird
                   ? 75
@@ -196,7 +198,7 @@ export function rig(scene) {
         )
       } else if (wall) {
         if (j !== side && shift) {
-          leg(k, v(j * 0.116, 0.118 + 0.119 * shift, -0.22 * shift), v(j * 0.09, 0, 1))
+          leg(k, v(j * 0.116, 0.118 + (0.135 + 0.045 * rise) * shift, -0.22 * shift), v(j * 0.09, 0, 1))
           set(k + 'Foot', xrot(28 * shift))
         } else {
           leg(k, v(j * 0.116, heel, footZ), v(j * 0.09, 0, 1))
@@ -223,11 +225,11 @@ export function rig(scene) {
         }
       } else if (supine) {
         if (id === 6) {
-          const a = rad * (j === side ? 65 * reach : 0),
-            b = rad * (j !== side ? 72 * reach : 0)
+          const a = rad * (j === side ? 80 * reach : 0),
+            b = rad * (j !== side ? 78 * reach : 0)
           legs(
             v(0.03 * j, Math.cos(a), Math.sin(a)),
-            v(0, -0.23 * Math.sin(a), 1),
+            v(0, -0.025 * Math.sin(a), 1),
             xrot(-85 + 20 * reach * (j === side)),
           )
           arms(
@@ -239,18 +241,25 @@ export function rig(scene) {
           )
         } else {
           if (id === 4 && j !== side) {
-            const a = rad * (33 - 7 * bridge)
+            const a = rad * (35 - 9 * bridge)
             legs(
               v(0, Math.sin(a), Math.cos(a)),
               v(0, Math.sin(a - 0.06), Math.cos(a - 0.06)),
               xrot(-110),
             )
           } else {
-            leg(k, v(0.138 * j, 0.118, 0.59), v(j * (id === 38 ? 0.23 - 0.22 * squat : 0.045), 1, 0))
+            leg(
+              k,
+              v(0.138 * j, 0.118, id === 38 ? 0.59 : 0.49),
+              v(j * (id === 38 ? 0.23 - 0.22 * squat : 0.045), 1, 0),
+            )
             set(k + 'Foot', Q())
           }
+          // The clavicles follow the neck on this rig. Solve the elbow height
+          // after rotating the torso so the hands stay on the mat throughout.
+          const dy = (0.055 - world(bone[arm]).y) / point[arm].distanceTo(point[elbow])
           arms(
-            v(0.15 * j, -0.39 + 0.285 * bridge, 1),
+            v(0.15 * j, dy, Math.sqrt(1 - dy * dy - 0.15 ** 2)),
             v(0.04 * j, -0.075, 1),
             v(0, -0.03, 1),
             v(-j, 0, 0),
@@ -303,12 +312,18 @@ export function rig(scene) {
           f = step ? ramp(q, lead ? 0.05 : 0.5, lead ? 0.46 : 0.96) : 0
         const lift = step ? Math.sin(Math.PI * f) : 0
         const foot = v(
-          step ? j * (band ? 0.185 : 0.122) + half * (band ? 0.29 : 0.38) * (f - 0.5) : j * 0.194,
+          step ? j * (band ? 0.175 : 0.087) + half * (band ? 0.22 : 0.32) * (f - 0.5) : j * 0.194,
           0.118 + 0.068 * lift,
           0,
         )
-        leg(k, foot, v(j * (step ? 0.09 : 0.34), 0, 1))
-        set(k + 'Foot', yrot(j * (step ? -9 : -1)).multiply(xrot(5 * lift)))
+        // As the feet spread, guide each knee over its foot instead of
+        // pulling it inward toward the moving pelvis.
+        const spread = Math.abs(foot.x - hip.x)
+        const pole = step
+          ? (band ? 0.26 : 0.1) + Math.max(0, spread - (band ? 0.175 : 0.087)) * 2.5
+          : 0.22
+        leg(k, foot, v(j * pole, 0, 1))
+        set(k + 'Foot', yrot(j * (step ? 0 : 9)).multiply(xrot(5 * lift)))
         const raise = step ? 1 : ramp(t, 0, 0.35) * (1 - ramp(t, 0.64, 1))
         const swing = step && !band ? j * half * wave : 0
         const a = rad * (step ? 19 + 12 * swing : 6 + 77 * raise),

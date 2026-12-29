@@ -72,8 +72,11 @@ export async function setup(canvas) {
   }
   const band = prop(new T.CylinderGeometry(1, 1, 0.072, 48, 1, true), 0x009876)
   const cushion = prop(new T.SphereGeometry(1, 28, 20), 0xeea039)
-  const rail = prop(new T.BoxGeometry(1.25, 0.042, 0.042), 0x497765)
-  rail.position.set(0, 1.45, 0.537)
+  const rail = prop(new T.BoxGeometry(1.25, 0.24, 0.042), 0x497765)
+  rail.position.set(0, 1.45, 0.53)
+  rail.material.transparent = true
+  rail.material.opacity = 0.34
+  rail.material.depthWrite = false
   const posts = [-1, 1].map((j) => {
     const post = prop(new T.BoxGeometry(0.027, 1.45, 0.027), 0x748584)
     post.position.set(0.59 * j, 0.725, 0.537)
@@ -101,14 +104,19 @@ export async function setup(canvas) {
     }
     const a = (angle * Math.PI) / 180,
       p = (pitch * Math.PI) / 180
+    // In a feet-first plank view the toes project below the rest of the body.
+    const feetFirst = id === 2 || id === 3 ? Math.max(0, -Math.cos(a)) ** 2 : 0
     const center = new T.Vector3(
       0,
-      mat ? 0.4 : 0.86,
+      mat ? 0.4 - 0.13 * feetFirst : 0.9,
       id === 5 ? -0.045 : id === 3 || id === 2 ? -0.115 : 0,
     )
     const height = mat
-      ? Math.max(1.52, (1.39 + (id === 5 ? 1.47 : 1.04) * Math.abs(Math.sin(a))) / camera.aspect)
-      : 2.33
+      ? Math.max(
+          1.52 + 0.1 * feetFirst,
+          (1.39 + (id === 5 ? 1.47 : id === 6 ? 1.22 : 1.04) * Math.abs(Math.sin(a))) / camera.aspect,
+        )
+      : 2.19
     const r = height / (2 * Math.tan((camera.fov * Math.PI) / 360)) / zoom
     camera.position
       .set(Math.sin(a) * Math.cos(p), Math.sin(p), Math.cos(a) * Math.cos(p))
