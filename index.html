@@ -625,6 +625,16 @@ body:has(#atlas[open]){overflow:hidden}
 .demoStage[data-mode="3D"] .coachCue small{font-size:clamp(10px,2.7cqw,18px)}
 #run .switch,#preview .switch{flex-wrap:wrap}
 #home #notice{line-height:1.6}
+#levelNote,#progressGuide p,#home #variation,#home #dose{color:#c1d8cd;font-size:14px;line-height:1.6;margin:9px 0}
+#progressGuide summary{font-size:14px;color:#cef68b;cursor:pointer;padding:7px 0}
+#home #variation{display:flex;align-items:center;gap:9px;padding:9px 10px;background:#1b342b;border-radius:10px}
+#home #variation input{width:18px;height:18px;flex:none}
+#timedNote{display:flex;gap:10px;align-items:center;padding:11px;background:#1d3c30;color:#e3ffc0;font-size:14px;border-radius:10px;line-height:1.55}
+#restorePlan{margin-left:auto;flex:none;border-radius:8px;padding:9px;background:#2c5044;color:var(--lime);font-weight:700}
+#home .block input:disabled{opacity:.75}
+#home #dose{line-height:1.7;font-variant-numeric:tabular-nums}
+#home #suggest .scheduleOptions{grid-template-columns:1fr 1.15fr 1.75fr 1fr}
+@media(max-width:800px){#home #suggest .scheduleOptions{grid-template-columns:repeat(2,minmax(0,1fr))}#home #suggest label:nth-child(3),#home #applySuggestion{grid-column:1/-1}}
 #suggest{margin-bottom:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:0 16px}
 #suggest summary{padding:13px 0;color:var(--lime);cursor:pointer;font-weight:700}
 #suggest .scheduleOptions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
@@ -641,8 +651,8 @@ body:has(#atlas[open]){overflow:hidden}
 <h1 id="appTitle" tabindex="-1" aria-label="⚽ 축구 홈트레이닝 따라하기"><span class="ball">⚽</span>축구 홈트레이닝 <em>따라하기</em></h1>
 <div class="meta" id="meta" aria-live="polite"></div></header>
 <div class="weekBox">
- <div class="weekTitle"><div><b>이번 주 운동</b> <strong id="weekCount"></strong></div>
- <label>목표 <select id="dayGoal" aria-label="주간 운동일 목표"><option value="1">주 1일</option><option value="2">주 2일</option><option value="3">주 3일</option><option value="4">주 4일</option><option value="5">주 5일</option><option value="6">주 6일</option><option value="7">주 7일</option></select></label></div>
+ <div class="weekTitle"><div><b>이번 주 활동</b> <strong id="weekCount"></strong></div>
+ <label>목표 <select id="dayGoal" aria-label="주간 활동일 목표"><option value="1">주 1일</option><option value="2">주 2일</option><option value="3">주 3일</option><option value="4">주 4일</option><option value="5">주 5일</option><option value="6">주 6일</option><option value="7">주 7일</option></select></label></div>
  <div id="weekDays"></div><div class="weekInfo"><span id="weekNote"></span><button id="clearLog" hidden>기록 지우기</button></div>
  <button id="demoQuick" type="button" aria-haspopup="dialog"><span aria-hidden="true">▶</span>한 동작씩 천천히 연습하기</button>
  <button id="resumeSession" type="button" hidden></button>
@@ -651,17 +661,27 @@ body:has(#atlas[open]){overflow:hidden}
  <summary>오늘 일정에 맞춰 운동 고르기</summary>
  <div class="scheduleOptions">
   <label>운동할 시간<select id="budget"><option value="7">7분</option><option value="10" selected>10분</option><option value="15">15분</option><option value="20">20분</option><option value="30">30분</option></select></label>
-  <label>다음 경기<select id="match"><option value="later">이틀 뒤·미정</option><option value="soon">내일</option><option value="today">오늘</option></select></label>
-  <label>오늘 컨디션<select id="energy"><option value="normal">보통</option><option value="light">피곤해요</option></select></label>
+  <label>다음 경기<select id="match"><option value="later">이틀 이상 뒤·미정</option><option value="soon">내일</option><option value="today">오늘</option></select></label>
+  <label>몸 상태<select id="energy"><option value="normal">평소와 비슷해요</option><option value="recent">오늘·어제 경기 또는 강한 운동</option><option value="light">피곤해요</option></select></label>
   <button id="applySuggestion" type="button">이 구성 적용</button>
  </div>
  <p id="suggestion" aria-live="polite"></p>
+ <p class="hint">추천은 내 체크 목록과 별개예요. 제외했던 동작도 나올 수 있으니 시작 전에 구성을 확인하세요.</p>
 </details>
 <div class="layout">
 <section class="panel setup">
 <h2 class="heading flex" data-i="grid">코스 선택</h2>
 <div class="choices" id="courses"></div>
-<div id="levelbox" class="group"><h2 class="heading flex" data-i="level">단계 선택</h2><div id="levels"></div></div>
+<div id="levelbox" class="group"><h2 class="heading flex" data-i="level">단계 선택</h2><div id="levels"></div>
+<p id="levelNote"></p>
+<label id="variation" hidden><input type="checkbox" id="bilateral"> 뒤꿈치 들기·브리지는 양발로, 사이드 플랭크는 제외</label>
+<details id="progressGuide"><summary>단계를 올려도 될까요?</summary>
+<p>처음에는 주 2일을 예로, 같은 부위를 강하게 쓴 다음 날은 회복 상태부터 확인하세요. 주간 목표는 가볍게 움직인 날도 포함해요.</p>
+<p>예를 들어 토요일에 경기가 있으면 화요일에 기초 체력, 목요일에 코어를 가볍게 연습해요. 세 코스 모두 하체를 쓰니 팀 훈련이 있거나 피로가 남으면 줄이거나 쉬세요.</p>
+<p>몸풀기는 제자리 걷기와 옆걸음으로 총 5분 움직여요. 몸이 덜 풀렸다면 시간을 더하고 경기 전에는 경기장 준비 운동을 따로 하세요.</p>
+<p>마지막 반복까지 자세가 안정적이고 다음 운동 전에 충분히 회복되면 한 단계씩 올리세요. 자세가 흐트러지면 쉬거나 이전 단계로 돌아가세요.</p>
+<p>같은 운동의 다음 세트 전에는 55초, 좌우 교대에는 15초를 배정했어요. 준비 5초가 따로 붙어요. 더 쉬려면 휴식 중 +10초를 누르세요.</p>
+</details></div>
 <div class="group"><h2 class="heading flex" data-i="sound">소리 설정</h2><div class="soundbox"><label><input type="checkbox" id="voice" checked>음성 안내</label><label><input type="checkbox" id="countVoice" checked>횟수 읽기</label><label><input type="checkbox" id="beeps" checked>효과음 (삐 소리)</label><label title="시범 영상 원음"><input type="checkbox" id="rhythm">영상 소리</label></div><small class="hint" id="audioHint" hidden></small></div><p class="safe">처음엔 1단계부터 시작하세요. 통증·붓기·휘청거림이 생기면 멈추고, 부상 후 운동 재개는 전문가와 상의하세요.</p>
 </section>
 <section class="panel routine" id="plan" tabindex="-1" aria-label="운동 구성">
@@ -669,10 +689,11 @@ body:has(#atlas[open]){overflow:hidden}
 <button type="button" class="anatomyOpen" id="seeMuscles" aria-haspopup="dialog">
 <span id="filmPoster"></span><span><b>14개 동작 연속 재생</b><small>전체 시범 · 느린 재생</small></span><i data-i="play"></i></button>
 <details id="motionLibrary"><summary>그림으로 동작 찾기 · 14개</summary><div id="posterGrid"></div></details>
-<p class="checkline">포함할 운동을 체크하세요. 동작을 누르면 해당 시범부터 시작해요.</p><p id="dose"></p><div id="blocks"></div><div id="notice"></div><div class="startWrap"><button id="inspectPlan" aria-controls="plan">구성 보기 ↓</button><button class="action" id="start" data-i="play">운동 시작</button></div>
+<div id="timedNote" hidden><span></span><button id="restorePlan" type="button">내 구성으로</button></div>
+<p class="checkline" id="checkline">포함할 운동을 체크하세요. 동작을 누르면 해당 시범부터 시작해요.</p><p id="dose"></p><div id="blocks"></div><div id="notice"></div><div class="startWrap"><button id="inspectPlan" aria-controls="plan">구성 보기 ↓</button><button class="action" id="start" data-i="play">운동 시작</button></div>
 </section></div>
 <p class="foot" data-i="info">애니메이션 시범은 배경이 고정되며 인터넷 없이도 사용할 수 있어요. 실제 영상은 YouTube에서 재생하고, 내 영상은 이 탭에서만 사용해요.</p>
-<details class="research"><summary>운동을 고른 근거와 권장 사용법</summary><p>3D와 2D 시범을 바꿔 볼 수 있습니다. 아래 참고 자료와 세트·횟수·동작 변형이 다를 수 있어요. 3D 화면을 좌우로 끌면 시점이 바뀝니다. ‘자세선 켜기’를 누르면 정렬을 확인할 위치가 표시됩니다. ‘대표 자세’ 또는 ‘자세 사진’으로 멈춰서 확인해요. 참고 사진은 지지하는 쪽이나 다리 위치가 시범과 다를 수 있어요. ‘내 영상’은 작은 수평·수직 흔들림을 줄여요. 회전이나 줌, 큰 이동은 남을 수 있어요. 시범 영상은 동작 참고용으로, 속도와 좌우 순서는 앱의 안내를 따르세요. 건강한 성인의 축구 보조 운동입니다. 처음에는 기초 체력 1단계부터 주 2일, 하루 한 코스를 예로 시작하세요. 세트·휴식·단계와 코어 순환은 집에서 쓰기 위한 예시로 구성했습니다. 축구 일정과 피로에 따라 쉬거나 블록을 줄이세요. 준비 운동을 빼면 먼저 가볍게 몸을 데우세요.</p><div id="evidence"></div></details>
+<details class="research"><summary>운동을 고른 근거와 권장 사용법</summary><p>3D와 2D 시범을 바꿔 볼 수 있습니다. 아래 참고 자료와 세트·횟수·동작 변형이 다를 수 있어요. 3D 화면을 좌우로 끌면 시점이 바뀝니다. ‘자세선 켜기’를 누르면 정렬을 확인할 위치가 표시됩니다. ‘대표 자세’ 또는 ‘자세 사진’으로 멈춰서 확인해요. 참고 사진은 지지하는 쪽이나 다리 위치가 시범과 다를 수 있어요. ‘내 영상’은 작은 수평·수직 흔들림을 줄여요. 회전이나 줌, 큰 이동은 남을 수 있어요. 시범 영상은 동작 참고용으로, 속도와 좌우 순서는 앱의 안내를 따르세요. 건강한 성인의 축구 보조 운동입니다. 처음에는 기초 체력 1단계부터 주 2일, 하루 한 코스를 예로 시작하세요. 하체와 코어 중심의 보강 운동이며 전신 근력 운동이나 경기장 준비 운동을 모두 대신하지는 않아요. 세트·휴식·단계와 코어 순환은 집에서 쓰기 위한 예시로 구성했습니다. 축구 일정과 피로에 따라 쉬거나 블록을 줄이세요. 준비 운동을 빼면 먼저 가볍게 몸을 데우세요.</p><div id="evidence"></div></details>
 </section>
 <section id="run" hidden>
 <div class="runTop"><h2 id="blockTitle" tabindex="-1"></h2><span class="eta">남은 시간 <b id="timeLeft"></b></span><strong class="lime" id="position"></strong></div><div class="track"><div id="progress" role="progressbar" aria-label="운동 진행률" aria-valuemin="0" aria-valuemax="100"></div></div>
@@ -4661,6 +4682,7 @@ exercise(3,'사이드 플랭크','복사근 · 중둔근','9dNL_mtObGQ','core',-
 exercise(5,'버드독','척추기립근 · 둔근','ZdAHe9_HeEw','core',5,'반대 팔과 다리를 길게 뻗어요|골반을 고정하고 돌아와요','손은 어깨 아래, 무릎은 골반 아래에 둬요.|시선은 바닥에 둬요. 표시된 다리는 골반 높이로, 반대 팔은 어깨 높이로 뻗어요.|허리가 꺾이거나 골반이 돌면 다리만 뻗어요.',[[51,46,6,3,12],[61,51,4,6,15]],[['팔을 길게',20,47,16,23],['다리는 몸통 높이',79,51,65,27]],'다리')
 exercise(6,'데드버그','복횡근 · 복직근','BZYaCzbP09M','core',5,'반대 팔과 다리를 낮춰요|배에 힘을 주고 돌아와요','바로 누워 양팔을 올리고 무릎을 골반 위에서 직각으로 굽혀요.|표시된 다리를 펴며 반대 팔을 머리 위로 천천히 내려요.|허리가 바닥에서 들리기 전에 멈추고 돌아와요.',[[45,68,6,5,0]],[['허리 안정',46,75,22,45],['무릎 굽히기',55,41,68,23]],'다리')
 exercise(10,'밴드 옆걸음','중둔근 · 고관절 외전근','7z99em1KMqQ','strength',0,'밴드를 팽팽하게 유지하며 옆으로 가요|반대 방향으로 돌아와요','가벼운 루프밴드를 양쪽 무릎 바로 위에 둘러요.|발끝을 앞으로 두고 무릎을 살짝 굽혀요. 옆으로 작게 디딘 후 반대 발을 따라 옮겨요.|한 걸음씩 왕복하고 무릎이 안으로 모이지 않게 해요.',[[40,48,3.8,5,0],[53,48,3.8,5,0]],[['골반 수평',43,46,21,29],['발끝 정면',73,82,81,67],['밴드',49,54,77,42]])
+refs.recovery=['경기 후 회복','축구 경기 후 피로 · 메타분석','https://pubmed.ncbi.nlm.nih.gov/29098658/','경기 뒤 피로가 남는 기간은 사람과 측정 항목마다 달라요. 이 앱의 일정별 제안은 운동량을 줄이는 예시입니다.'];
 refs.band=['근육 활성 연구','J Athl Train · 밴드 위치 비교','https://pubmed.ncbi.nlm.nih.gov/30615490/','밴드를 걸고 옆으로 걸을 때 엉덩이 근육의 활동을 측정한 연구입니다. 무릎 부상 예방률을 측정한 연구는 아닙니다.'];
 M[10].ref='band';
 M[36].sources=[{id:M[36].video,label:'햄프셔 NHS'},{id:'LISRvcJnxac',label:'노섬브리아 NHS'}];
@@ -4669,12 +4691,28 @@ const titles=['기초 체력','발목 균형·하체 지지','축구 코어·한
 const levels=['입문','기초','표준','강화'],letters=['A','B','C'],coreNames=['플랭크','버드독','데드버그'];
 let course=0,level=0,manual=null,core,groups,queue,excluded=new Set(['band']);
 function today(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%3}
+// A timed suggestion is a temporary view. It never changes saved checkboxes.
+let timed=false,planSpec,runSpec;
+const programKeys=['warm','balance','legs','hip','core','band'];
+const focusKey=['legs','balance','core'];
+const supportsAdvanced=(course,level)=>course!==0&&level>=2;
 function build(){
- ({core,groups,queue}=makePlan(course,level,manual,excluded))
+ const options={bilateral:$('bilateral').checked};
+ planSpec=timed?recommend(course,level,manual,readDay(),options):
+  {course,level,core:manual??today(),skip:[...excluded],kind:'custom',...options};
+ const result=compilePlan(planSpec);
+ core=result.core;queue=result.queue;
+ groups=result.groups
 }
-function makePlan(course,level,manual,excluded){
+function compilePlan(spec){
+ return makePlan(spec.course,spec.level,spec.core,new Set(spec.skip),spec)
+}
+function makePlan(course,level,manual,excluded,options={}){
  const core=manual??today(),groups=[];
- const L=level,n=[6,8,10,12][L],small=[4,5,6,8][L],hold=[12,16,20,25][L],bal=[15,20,25,30][L],sets=[1,2,2,3][L],r=[20,22,25,25][L];
+ const L=level,legacy=options.kind==='legacy';
+ const n=(legacy?[6,8,10,12]:[6,8,6,8])[L],small=[4,5,6,8][L];
+ const hold=[12,16,20,25][L],bal=[15,20,25,30][L];
+ const sets=(legacy?[1,2,2,3]:[1,1,2,2])[L],r=legacy?[20,22,25,25][L]:25;
  function items(id,d,rounds=1,rest=r){
   let m=M[id],a=[];
   for(let k=1;k<=rounds;k++)for(let side of m.both?['왼쪽 '+m.both,'오른쪽 '+m.both]:['']){
@@ -4683,63 +4721,142 @@ function makePlan(course,level,manual,excluded){
   }return a
  }
  function group(key,name,arr){
+  if((options.kind==='timed'||options.kind==='light')&&excluded.has(key))return;
  let title=(groups.length+1)+'. '+name;
  if(key==='warm')arr.forEach((m,i)=>{m.set=(i<2?'1':'2')+' / 2세트';m.label=m.name+' '+m.set});
  let unique=arr.filter((v,i,a)=>a.findIndex(m=>m.id===v.id)===i);
  groups.push({key,title,arr:arr.map(m=>({...m,key,title})),unique})
  }
  group('warm','몸 데우기',[...items(28,90,1,8),...items(39,60,1,8),...items(28,90,1,8),...items(39,60,1,10)]);
- const squat=items(29,n,sets),calf=items(37,n+2,sets),balance=items(36,bal,course===1?2:1,15),hip=items(27,n,sets),squeeze=items(38,small+1,1);
- if(course===0){
-  group('legs','하체 근력',[...squat,...calf]);
-  group('balance','한 발로 중심 잡기',balance);
-  group('hip','엉덩이 힘 기르기',hip);
- }else if(course===1){
-  group('balance','발목 균형',balance);
-  group('legs','종아리와 하체',[...(L>=2?items(32,small+1,2):calf),...squat]);
-  group('hip','골반 주변 근력',[...hip,...squeeze])
+ const c=[2,5,6][core];
+ if(options.kind==='brief'){
+   // Keep all four warm-up intervals and one complete introductory movement.
+   if(course===0)group('legs','기초 체력 맛보기',items(29,6));
+   if(course===1)group('balance','한 발 균형 맛보기',items(36,15,1,15));
+   if(course===2)group('core','코어 '+letters[core]+' 맛보기',items(c,core?4:12,1,15))
+ }else if(legacy){
+   // Same-day v16 bookmarks use the original order, reps and rests.
+   const squat=items(29,n,sets),calf=items(37,n+2,sets),balance=items(36,bal,course===1?2:1,15),hip=items(27,n,sets),squeeze=items(38,small+1,1);
+   if(course===0){
+    group('legs','하체 근력',[...squat,...calf]);
+    group('balance','한 발로 중심 잡기',balance);
+    group('hip','엉덩이 힘 기르기',hip);
+   }else if(course===1){
+    group('balance','발목 균형',balance);
+    group('legs','종아리와 하체',[...(L>=2?items(32,small+1,2):calf),...squat]);
+    group('hip','골반 주변 근력',[...hip,...squeeze])
+   }else{
+    group('balance','한 발 지지',[...balance,...(L>=1?items(32,small,Math.min(sets,2)):calf)]);
+    group('legs','하체 힘 조절',[...squat,...squeeze]);
+    group('hip','골반 안정',[...(L>=2?items(4,small,2):hip),...items(3,hold,1)])
+   }
+   group('core','코어 '+letters[core],items(c,core?small:hold,course===2?2:Math.min(2,sets)));
+   group('band','선택 · 루프밴드',items(10,[20,25,30,35][L],2));
  }else{
-  group('balance','한 발 지지',[...balance,...(L>=1?items(32,small,Math.min(sets,2)):calf)],L>=1?32:36);
-  group('legs','하체 힘 조절',[...squat,...squeeze]);
-  group('hip','골반 안정',[...(L>=2?items(4,small,2):hip),...items(3,hold,1)])
+   const advanced=supportsAdvanced(course,L)&&!options.bilateral;
+   const squat=items(29,n,sets),calf=items(37,[8,10,7,9][L],sets);
+   const ankle=advanced?items(32,L===2?3:4,2):calf;
+   const balance=items(36,bal,course===1?2:1,15);
+   const bridge=course===2&&advanced&&L===3?items(4,4,2):items(27,n,sets);
+   const squeeze=items(38,small+1),side=course===2&&advanced?items(3,L===2?12:16):[];
+   // Work on balance before fatiguing the calves. Finish standing work before mat work.
+   group('balance',course===1?'발목 균형':course===2?'한 발 지지':'중심 잡기',balance);
+   group('legs',course===1?'종아리와 하체':'하체 근력',course===1?[...ankle,...squat]:[...squat,...ankle]);
+   group('band','선택 · 루프밴드',items(10,[20,25,15,20][L],L<2?1:2));
+   const trunk=()=>group('core','코어 '+letters[core],[...items(c,core?small:hold),...side]);
+   if(course===2)trunk();
+   group('hip',course===0?'엉덩이 힘 기르기':'골반 안정',[...bridge,...(course===0?[]:squeeze)]);
+   if(course!==2)trunk()
  }
- let c=[2,5,6][core];group('core','코어 '+letters[core],items(c,core?small:hold,course===2?2:Math.min(2,sets)));
- group('band','선택 · 루프밴드',items(10,[20,25,30,35][L],2));
  const queue=groups.filter(g=>!excluded.has(g.key)).flatMap(g=>g.arr);
+ if(!legacy)queue.forEach((m,i)=>{
+   const next=queue[i+1];
+   if(!next||m.key==='warm')return;
+   // The next five-second setup is additional to this rest.
+   if(m.id===next.id){
+     m.t=m.side&&m.side!==next.side&&m.set===next.set?15:55
+   }else m.t=25
+ });
  if(queue.length)queue.at(-1).t=0;
  return {core,groups,queue}
 }
-function suggest(){
- const seconds=Number($('budget').value)*60;
- const match=$('match').value,tired=$('energy').value==='light';
- const priority=[['legs','balance','hip','core'],['balance','legs','hip','core'],['core','balance','hip','legs']][course];
- const choices=tired||match==='today'?[]:match==='soon'?priority.slice(0,1):priority;
- const skip=new Set(['legs','balance','hip','core','band']);
- // Only add entire blocks. The final rest is removed by makePlan each time.
- for(const key of choices){
-   skip.delete(key);
-   if(duration(makePlan(course,level,manual,skip).queue)>seconds)skip.add(key)
- }
- const plan=makePlan(course,level,manual,skip);
- const names=plan.groups.filter(g=>!skip.has(g.key)).map(g=>g.title.replace(/^\d+\. /,''));
- const reason=tired?'피곤한 날은 쉬어도 좋아요. ':match==='today'?'경기 당일이라 몸 데우기만 골랐어요. ':match==='soon'?'내일 경기를 고려해 한 블록까지만 더해요. ':'';
- $('suggestion').textContent=reason+titles[course]+' '+(level+1)+'단계 · '+names.join(' + ')+' · 준비와 휴식 포함 '+shortTime(duration(plan.queue));
- return skip
+function readDay(){
+ return {seconds:Number($('budget').value)*60,match:$('match').value,energy:$('energy').value}
 }
-for(const id of ['budget','match','energy'])$(id).onchange=suggest;
+function recommend(course,level,manual,day,options={}){
+ const spec={course,level,core:manual??today(),bilateral:!!options.bilateral,kind:'timed'};
+ const skip=new Set(programKeys.filter(k=>k!=='warm'));
+ if(day.energy!=='normal'||day.match!=='later'){
+   return {...spec,kind:'light',skip:[...skip]}
+ }
+ const priority=[['legs','hip','balance','core'],['balance','legs','hip','core'],['core','balance','hip','legs']][course];
+ for(const key of priority){
+   skip.delete(key);
+   const candidate=makePlan(course,level,spec.core,skip,spec);
+   if(duration(candidate.queue)<=day.seconds)continue;
+   if(key===focusKey[course]){
+     if(level>0)return recommend(course,level-1,spec.core,day,options);
+     return {...spec,kind:'brief',skip:[...skip]}
+   }
+   skip.add(key)
+ }
+ return {...spec,skip:[...skip]}
+}
+function planLabel(spec){
+ if(spec.kind==='light')return '가벼운 몸풀기';
+ if(spec.kind==='brief')return titles[spec.course]+' · 입문 한 동작';
+ return titles[spec.course]+' · '+(spec.level+1)+'단계 '+levels[spec.level]
+}
+function suggest(){
+ const day=readDay();
+ const spec=recommend(course,level,manual,day,{bilateral:$('bilateral').checked});
+ const plan=compilePlan(spec),light=spec.kind==='light';
+  const names=plan.groups.flatMap(g=>g.unique.map(m=>m.name));
+ const why=day.energy==='light'?'피곤하면 쉬세요. 움직이고 싶다면 몸풀기만 선택하세요. ':
+   day.energy==='recent'?'최근 경기나 강한 운동 뒤에는 회복 상태를 먼저 확인하세요. 다리가 무거우면 쉬세요. ':
+   day.match==='today'?'경기 당일에는 추가 근력 운동을 뺐어요. 경기장 준비 운동은 따로 하세요. ':
+   day.match==='soon'?'내일 경기를 고려해 추가 근력 운동을 뺐어요. ':
+   spec.kind==='brief'?'선택한 단계의 핵심 블록이 시간 안에 들어가지 않아 입문 한 동작으로 줄였어요. ':
+   spec.level<level?'시간 안에 핵심 운동을 마치도록 오늘만 단계를 낮췄어요. ':'';
+ $('suggestion').textContent=(timed?'적용 중 · ':'적용 전 · ')+why+planLabel(spec)+' · '+names.join(' + ')+' · 준비와 휴식 포함 '+shortTime(duration(plan.queue));
+ $('applySuggestion').textContent=timed?'구성 보기':light?'몸풀기만 적용':'이 구성 적용';
+}
+for(const id of ['budget','match','energy'])$(id).onchange=()=>timed?render():suggest();
 $('applySuggestion').onclick=()=>{
- excluded=suggest();render();$('inspectPlan').click()
+ timed=true;render();$('inspectPlan').click()
 };
+$('restorePlan').onclick=()=>{timed=false;render();$('plan').focus({preventScroll:true})};
+$('bilateral').onchange=()=>render();
 function duration(arr){return arr.reduce((s,m)=>s+m.w+m.t+5,0)}
 function refreshTotals(){
- build();updatePrefs();let n=groups.filter(g=>!excluded.has(g.key)).length;
- let net=queue.reduce((a,m)=>a+m.w,0);
- $('dose').textContent=n?'운동 '+shortTime(net)+' · 준비와 휴식 '+shortTime(duration(queue)-net):'한 가지 이상 선택해 주세요.';
- $('count').textContent=n+' / '+groups.length+'개 선택';
- $('meta').innerHTML=[['time',shortTime(duration(queue))],['layers',n+'개 블록'],['level',(level+1)+'단계 '+levels[level]]].map(([i,t])=>'<span class="flex">'+icon(i)+t+'</span>').join('');
+ build();updatePrefs();
+ const n=groups.filter(g=>!planSpec.skip.includes(g.key)).length;
+ const warm=queue.reduce((s,m)=>s+(m.key==='warm'?m.w:0),0);
+ const main=queue.reduce((s,m)=>s+(m.key==='warm'?0:m.w),0);
+ const rest=duration(queue)-main-warm;
+ $('dose').textContent=n?[warm?'몸풀기 '+shortTime(warm):'',main?'본운동 '+shortTime(main):'본운동 없음','준비·휴식 '+shortTime(rest)].filter(Boolean).join(' · '):'한 가지 이상 선택해 주세요.';
+ $('count').textContent=timed?n+'개 블록':n+' / '+groups.length+'개 선택';
+ $('timedNote').hidden=!timed;
+ $('checkline').hidden=timed;
+ $('timedNote').querySelector('span').textContent='오늘만 적용 · '+planLabel(planSpec)+' · '+shortTime(duration(queue));
+ const actual=planSpec.level;
+ const label=planSpec.kind==='brief'?'입문 한 동작':planSpec.kind==='light'?'몸풀기만':(actual+1)+'단계 '+levels[actual];
+ $('meta').innerHTML=[['time',shortTime(duration(queue))],['layers',n+'개 블록'],['level',label]].map(([i,t])=>'<span class="flex">'+icon(i)+t+'</span>').join('');
  $('start').disabled=!n;
- $('start').innerHTML=n?icon('play')+'운동 시작 · '+shortTime(duration(queue)):'운동을 선택해 주세요';
- $('notice').textContent=(excluded.has('warm')?'시작 전 몸을 충분히 데워 주세요. ':'')+'준비물  ·  벽과 미끄럽지 않은 바닥'+(queue.some(m=>m.id===38)?', 쿠션 또는 수건':'')+(!excluded.has('band')?', 루프밴드':'');
+ $('start').innerHTML=n?icon('play')+(main?(timed?'추천 운동 · ':'내 구성 시작 · '):'몸풀기 시작 · ')+shortTime(duration(queue)):'운동을 선택해 주세요';
+ const tools=['미끄럽지 않은 바닥'];
+ if(queue.some(m=>[36,37,32].includes(m.id)))tools.push('벽 또는 고정 지지대');
+ if(queue.some(m=>m.id===38))tools.push('쿠션 또는 수건');
+ if(queue.some(m=>m.id===10))tools.push('루프밴드');
+ $('notice').textContent=n?(!warm?'시작 전 충분히 몸을 데워 주세요. ':'')+'준비물 · '+tools.join(', '):'';
+ const advanced=supportsAdvanced(course,actual);
+ $('variation').hidden=!advanced||planSpec.kind==='brief'||planSpec.kind==='light';
+  const focus=queue.find(m=>m.key===focusKey[course])||queue.find(m=>m.key!=='warm');
+  const dose=focus?focus.name+' '+doseText(focus)+'. ':'';
+ const hard=queue.filter((m,i)=>[32,3,4].includes(m.id)&&queue.findIndex(a=>a.id===m.id)===i);
+ $('levelNote').textContent=planSpec.kind==='light'?'오늘은 몸풀기만 적용했어요. 쉬어도 괜찮아요.':
+   planSpec.kind==='brief'?'오늘은 단계와 관계없이 입문 한 동작만 연습해요.':
+   (actual<level?'오늘은 '+(actual+1)+'단계로 조정했어요. ':'')+dose+(hard.length?hard.map(m=>m.name).join('·')+' 포함. 어렵다면 아래 옵션을 켜세요.':'자세를 유지할 수 있는 단계로 골라 주세요.');
  groups.forEach((g,i)=>{let x=$('length'+i);if(x)x.textContent=clock(duration(g.arr))})
 }
 function posterImage(id,side=''){
@@ -4756,16 +4873,16 @@ function render(){
  $('courses').innerHTML=titles.map((t,i)=>'<button class="course flex" data-course="'+i+'" aria-pressed="'+(i===course)+'"><span class="icon">'+icon(['level','layers','cup'][i])+'</span><span><b>'+t+'</b><small>'+details[i]+'</small></span><span class="circle"></span></button>').join('');
  $('levels').innerHTML=levels.map((t,i)=>'<button class="lv" data-level="'+i+'" aria-pressed="'+(level===i)+'"><span class="bars">'+[5,9,13,17].map((v,j)=>'<i class="'+(j<=i?'on':'')+'" style="height:'+v+'px"></i>').join('')+'</span><b>'+(i+1)+'단계</b><small>'+t+'</small></button>').join('');
  $('blocks').innerHTML=groups.map((g,i)=>{
- let on=!excluded.has(g.key);
+ let on=!planSpec.skip.includes(g.key);
  const exercises=g.unique.map(m=>'<button type="button" class="moveLink" data-view="'+i+'" data-move="'+m.id+'" aria-haspopup="dialog">'+posterImage(m.id,m.side)+'<span><b>'+m.name+'</b><small>'+doseText(m)+'</small></span>'+icon('play')+'</button>').join('');
- return '<div class="block '+(on?'':'off')+'"><input aria-label="'+g.title+' 포함" type="checkbox" data-include="'+g.key+'" '+(on?'checked':'')+'><h3><button data-view="'+i+'" aria-haspopup="dialog">'+g.title+'</button></h3><span class="time" id="length'+i+'">'+clock(duration(g.arr))+'</span><div class="exerciseTiles">'+exercises+'</div>'+
- (g.key==='core'?'<div class="coreselect">'+['자동','A','B','C'].map((v,k)=>'<button class="corebtn" title="'+(coreNames[k-1]||'날짜별 순환')+'" data-core="'+(k-1)+'" aria-pressed="'+((manual??-1)===k-1)+'">'+(k===0?'자동 · '+letters[today()]:v+' '+coreNames[k-1])+'</button>').join('')+'</div>':'')+'</div>'
+ return '<div class="block '+(on?'':'off')+'"><input aria-label="'+g.title+' 포함" type="checkbox" data-include="'+g.key+'" '+(timed?'disabled ':'')+(on?'checked':'')+'><h3><button data-view="'+i+'" aria-haspopup="dialog">'+g.title+'</button></h3><span class="time" id="length'+i+'">'+clock(duration(g.arr))+'</span><div class="exerciseTiles">'+exercises+'</div>'+
+ (!timed&&g.key==='core'?'<div class="coreselect">'+['자동','A','B','C'].map((v,k)=>'<button class="corebtn" title="'+(coreNames[k-1]||'날짜별 순환')+'" data-core="'+(k-1)+'" aria-pressed="'+((manual??-1)===k-1)+'">'+(k===0?'자동 · '+letters[today()]:v+' '+coreNames[k-1])+'</button>').join('')+'</div>':'')+'</div>'
  }).join('');
  if(!$('posterGrid').childElementCount){
    $('filmPoster').innerHTML=posterImage(mountDemo.reel.order[0]);
    $('posterGrid').innerHTML=mountDemo.reel.order.map(id=>'<button type="button" data-library="'+id+'" aria-haspopup="dialog">'+posterImage(id)+'<b>'+M[id].name+'</b></button>').join('')
  }
- $('evidence').innerHTML=['strength','ankle','core','warm','add','band','program'].map(source).join('')
+ $('evidence').innerHTML=['strength','ankle','core','warm','add','band','program','recovery'].map(source).join('')
 }
 // Coordinates use the unchanged 600 by 400 photo plane. Only the SVG markers move.
 const routes={
@@ -6072,7 +6189,7 @@ $('home').addEventListener('click',e=>{
  let key=Object.keys(d)[0];document.querySelector('[data-'+key+'="'+d[key]+'"]').focus({preventScroll:true});
 });
 $('blocks').onchange=e=>{
- let b=e.target,k=b.dataset.include;if(!k)return;
+ let b=e.target,k=b.dataset.include;if(!k||timed)return;
  if(b.checked)excluded.delete(k);else excluded.add(k);
  b.closest('.block').classList.toggle('off',!b.checked);refreshTotals()
 };
@@ -6170,9 +6287,17 @@ function screen(k){
 let pendingWork=null;
 function start(saved){
  const restart=saved&&saved===historyPlan.rest&&saved.date===todayCode()?saved:null;
- let previousMode;
- if(restart){applyPrefs(restart.options);previousMode=manual;manual=restart.core}
- render();if(restart){manual=previousMode;updatePrefs();audioHint()}if(!queue.length)return;
+ // Rebuild the exact recipe used at the start, even if an older version saved
+ // the bookmark or today's suggestion no longer matches the manual selections.
+ if(restart){
+   const s=restart.options;
+   runSpec=restart.program??{kind:'legacy',course:s.course,level:s.level,core:restart.core,skip:s.skip};
+ }else if(saved?.currentTarget!==$('repeat')||!runSpec){
+   render();runSpec=planSpec
+ }
+ const activePlan=compilePlan(runSpec);
+ queue=activePlan.queue;
+ if(!queue.length||restart&&(restart.index>=queue.length||restart.restLeft&&restart.index+1>=queue.length))return;
  sessionEpoch=readSetting('epoch','0');
  sessionKey=restart?.token||crypto.randomUUID?.()||Date.now()+'-'+Math.random();
  historyPlan.logged=restart?.logged??(restart?Math.floor(restart.trained/1000):0);
@@ -6285,7 +6410,9 @@ function skip(delta){
 function shutdown(){stopMotion();active=false;clearInterval(ticker);stopVoice();unlock()}
 function finish(){
  let early=completed.size<queue.length;bookmark(true);shutdown();screen('finish');$('doneTitle').textContent=completed.size===queue.length?'운동 완료!':'운동을 마쳤어요';
- $('summary').textContent=(titles[course]+' · '+(level+1)+'단계 '+levels[level])+'  ·  '+(completed.size===queue.length?'수고하셨습니다!':'끝까지 진행한 순서만 완료로 기록했어요.');
+ const hadMain=[...completed].some(i=>queue[i]?.key!=='warm');
+ const nextStep=early?'끝까지 마친 순서만 완료로 기록했어요.':hadMain?'서서히 호흡을 가다듬고, 다음 운동 전에는 피로가 남았는지 확인하세요.':'오늘은 몸풀기를 마쳤어요. 본운동은 포함되지 않았어요.';
+ $('summary').textContent=planLabel(runSpec)+' · '+nextStep;
  $('stats').innerHTML='<div><b>'+clock(trained/1000)+'</b>순수 운동 시간</div><div><b>'+completed.size+' / '+queue.length+'</b>완료한 순서</div>';
  $('doneTitle').focus?.({preventScroll:true});
  if(!early&&$('beeps').checked){tone(660,.2);tone(880,.2,.08,'sine',.17);tone(1120,.36,.09,'sine',.34)}
@@ -6294,7 +6421,7 @@ function finish(){
 $('inspectPlan').onclick=()=>{
  let plan=$('plan');plan.focus({preventScroll:true});plan.scrollIntoView({block:'start'})
 };
-function home(){shutdown();screen('home');syncRecords();render();$('appTitle').focus?.({preventScroll:true})}
+function home(){shutdown();timed=false;screen('home');syncRecords();render();$('appTitle').focus?.({preventScroll:true})}
 $('start').onclick=$('repeat').onclick=start;$('reset').onclick=home;
 $('pause').onclick=pause;$('prev').onclick=()=>skip(-1);
 $('add').onclick=()=>{
@@ -6439,12 +6566,13 @@ function storeSetting(key,value){
 const todayCode=(date=new Date())=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
 function prefs(){
  courseSkips[course]=[...excluded];
- return {level,course,manual,skip:[...excluded],courseSkips:{...courseSkips},sounds:['voice','beeps','rhythm','countVoice'].map(k=>!!$(k).checked)}
+ return {level,course,manual,bilateral:$('bilateral').checked,skip:[...excluded],courseSkips:{...courseSkips},sounds:['voice','beeps','rhythm','countVoice'].map(k=>!!$(k).checked)}
 }
 function applyPrefs(s){
  if(!s||!levels[s.level]||!titles[s.course]||!Array.isArray(s.skip))return;
  for(const i of [0,1,2])if(Array.isArray(s.courseSkips?.[i]))courseSkips[i]=s.courseSkips[i];
  level=Number(s.level);course=Number(s.course);manual=[0,1,2].includes(s.manual)?s.manual:null;
+ $('bilateral').checked=!!s.bilateral;
  excluded=new Set(s.skip.filter(x=>['warm','balance','legs','hip','core','band'].includes(x)));
  if(s.sounds?.length===4)['voice','beeps','rhythm','countVoice'].forEach((k,i)=>$(k).checked=!!s.sounds[i])
 }
@@ -6492,12 +6620,12 @@ function showWeek(){
  }
  $('weekDays').innerHTML=html;
  $('weekCount').textContent=n+' / '+historyPlan.goal+'일';
- $('weekNote').textContent=(!saveEnabled?'이 탭에서만 기록 · ':'')+(n>=historyPlan.goal?'이번 주 목표 달성! ':n?'이번 주 ':'')+(n?shortTime(seconds)+' 운동했어요.':'한 순서라도 마치면 운동한 날로 표시해요.');
+ $('weekNote').textContent=(!saveEnabled?'이 탭에서만 기록 · ':'')+(n>=historyPlan.goal?'이번 주 목표 달성! ':n?'이번 주 ':'')+(n?shortTime(seconds)+' 활동했어요.':'몸풀기 한 순서부터 활동일로 표시해요.');
  const r=historyPlan.rest;
  const ready=r&&r.date===code&&typeof r.next==='string'&&Number.isInteger(r.index)&&r.index>=0&&r.options;
  $('resumeSession').hidden=!ready;
  if(ready)$('resumeSession').textContent='이어서 운동 · '+r.next+(r.remaining?' · '+Math.ceil(r.remaining)+'초 남음':r.restLeft?' · 휴식 중':'');
- $('weekResult').textContent='이번 주 '+n+'일 운동 · 목표 '+historyPlan.goal+'일';
+ $('weekResult').textContent='이번 주 '+n+'일 활동 · 목표 '+historyPlan.goal+'일';
  $('clearLog').hidden=!Object.keys(historyPlan.days).length&&!ready
 }
 function bookmark(done=false){
@@ -6520,7 +6648,7 @@ function bookmark(done=false){
  if(i>=0&&(trained>0||completed.size)&&completed.size<queue.length){
    const remaining=phase===1&&i===ix?left:pendingWork;
    const next=queue[restLeft?i+1:i].label;
-   storeSetting(key,{date,options:prefs(),core,index:i,next,done:[...completed],trained,
+   storeSetting(key,{date,options:prefs(),program:runSpec,core:runSpec.core,index:i,next,done:[...completed],trained,
      token:sessionKey,logged:historyPlan.logged,remaining,restLeft,lengths:queue.map(m=>m.w)})
  }else if(readSetting(key,historyPlan.rest)?.token===sessionKey)storeSetting(key,null);
  if(done){refreshRecords();showWeek()}

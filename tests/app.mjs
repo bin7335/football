@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { executablePath } from './browser.mjs'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
+import { checkProgram } from './program.mjs'
 
 const url = 'https://training.test/'
 const errors = []
@@ -95,7 +96,7 @@ async function thumbnails() {
     for (const [course, level, core] of [
       [0, 0, 0],
       [1, 2, 1],
-      [2, 2, 2],
+      [2, 3, 2],
     ]) {
       for (const [name, n] of Object.entries({ course, level, core }))
         await click(p, '[data-' + name + '="' + n + '"]')
@@ -210,6 +211,7 @@ async function workout() {
     await p.reload()
     await click(p, '[data-course="0"]')
     assert(!(await p.isChecked('[data-include="warm"]')))
+    await click(p, '[data-include="balance"]')
     await click(p, '#start')
     await click(p, '#advance')
     assert.equal(await text(p, '#add'), '+1회')
@@ -226,6 +228,7 @@ async function workout() {
     assert.equal(await text(p, '#phase'), '휴식')
     await stop(p)
     console.log('per-course selection, whole squat extension and resumed rep')
+    await click(p, '[data-include="balance"]')
     await click(p, '[data-include="warm"]')
     const count = await p.evaluate(() => {
       const click = (s) => document.querySelector(s).click()
@@ -337,6 +340,12 @@ async function preview() {
   } finally {
     await browser.close()
   }
+}
+const { browser, page } = await open(false)
+try {
+  await checkProgram(await page())
+} finally {
+  await browser.close()
 }
 await thumbnails()
 await workout()
