@@ -46,6 +46,21 @@ async function interactions(p) {
   for (const reducedMotion of ['no-preference', 'reduce']) {
     await p.emulateMedia({ reducedMotion })
     await p.reload()
+    for (const width of [320, 390, 768, 1366]) {
+      await p.setViewportSize({ width, height: 568 })
+      const start = await p.locator('#start').boundingBox()
+      assert(start.y >= 0 && start.y + start.height <= 568, 'start above fold')
+      const home = await text(p, '#home')
+      assert(!/SOLO|체크하세요|단계를 올려도|효과음|연구|블록/.test(home))
+      assert.equal(await text(p, '#start'), '운동 시작')
+      assert.equal(await text(p, '#appTitle'), '기초 체력')
+      assert.match(await text(p, '#meta'), /1단계/)
+    }
+    await p.setViewportSize({ width: 390, height: 844 })
+    await p.locator('#openSettings').click()
+    assert(await p.isVisible('#voice'))
+    await p.keyboard.press('Escape')
+    assert(await p.locator('#voice').isHidden())
     const sliding = await p.evaluate(() => {
       const levels = document.querySelector('#levels')
       const last = levels.querySelector('[data-level="3"]')
@@ -67,17 +82,20 @@ async function interactions(p) {
     })
     for (const level of [2, 3, 1, 0]) await click(p, '[data-level="' + level + '"]')
     assert.equal(await p.getAttribute('#levels [aria-pressed=true]', 'data-level'), '0')
-    await click(p, '#suggest summary')
+    await click(p, '#customize')
     await p.selectOption('#match', 'today')
     await click(p, '#applySuggestion')
+    assert.equal(await text(p, '#appTitle'), '가벼운 몸풀기')
+    assert.equal(await text(p, '#start'), '몸풀기 시작')
     assert.equal(await p.locator('.doseTrack i:visible').count(), 2)
     assert.equal(await text(p, '.doseLabels span:nth-child(2) b'), '없음')
     await click(p, '#restorePlan')
     assert.equal(await p.locator('.doseTrack i:visible').count(), 3)
     await p.locator('#demoQuick').focus()
     await p.keyboard.press('Enter')
+    assert(await p.isVisible('#motionLibrary'))
     await p.keyboard.press('Escape')
-    assert(await p.locator('#preview').isHidden())
+    assert(await p.locator('#motionLibrary').isHidden())
     assert(await p.locator('#demoQuick').evaluate((el) => el === document.activeElement))
     await click(p, '#start')
     await click(p, '#pause')
@@ -98,7 +116,7 @@ async function thumbnails() {
   const { browser, page } = await open(false)
   try {
     const p = await page()
-    await click(p, '#motionLibrary summary')
+    await click(p, '#demoQuick')
     for (const width of [320, 390, 768, 1024, 1366]) {
       await p.setViewportSize({ width, height: 800 })
       assert(
@@ -143,7 +161,8 @@ async function thumbnails() {
       await click(p, '#closePreview')
       await p.clock.fastForward(80)
     }
-    await click(p, '#motionLibrary summary')
+    await p.keyboard.press('Escape')
+    assert(await p.locator('#motionLibrary').isHidden())
     const covered = new Set()
     for (const [course, level, core] of [
       [0, 0, 0],
@@ -187,6 +206,10 @@ async function workout() {
     const p = await page(),
       other = await page()
     await click(p, '#start')
+    assert(await p.locator('#liveNav').isHidden())
+    await click(p, '#liveTools summary')
+    assert(await p.isVisible('#liveNav [data-photo]'))
+    await click(p, '#liveTools summary')
     for (const [width, height] of [
       [320, 568],
       [390, 844],
@@ -229,10 +252,14 @@ async function workout() {
     await click(p, '#add')
     assert.match(await text(p, '#schedule'), /휴식 18초 .*다음 운동 60초/)
     await stop(p)
+    await click(other, '#openWeek')
     await other.selectOption('#dayGoal', '3')
+    await other.keyboard.press('Escape')
     await p.reload()
     assert.equal(await text(p, '#weekCount'), '1 / 3일')
+    await click(p, '#openWeek')
     assert.match(await text(p, '#weekNote'), /1분 30초/)
+    await p.keyboard.press('Escape')
     await click(p, '#resumeSession')
     assert.equal(await text(p, '#seconds'), '18')
     await click(p, '#advance')
@@ -245,11 +272,13 @@ async function workout() {
     assert.equal(await text(p, '#seconds'), '40')
     await p.clock.fastForward(40010)
     await stop(p)
+    await click(p, '#openWeek')
     assert.match(await text(p, '#weekNote'), /2분 30초/)
     await click(other, '#start')
     await click(other, '#advance')
     p.once('dialog', (d) => d.accept())
     await click(p, '#clearLog')
+    await p.keyboard.press('Escape')
     await other.clock.fastForward(91000)
     await stop(other)
     await click(other, '[data-level="2"]')
@@ -307,8 +336,8 @@ async function workout() {
       return count
     })
     assert.equal(count, 36)
-    await click(p, '#suggest summary')
     for (const min of [7, 10, 15, 20, 30]) {
+      await click(p, '#customize')
       await p.selectOption('#budget', String(min))
       await click(p, '#applySuggestion')
       await click(p, '#start')
@@ -316,6 +345,7 @@ async function workout() {
       assert(duration > 0 && duration <= min * 60)
       await stop(p)
     }
+    await click(p, '#customize')
     await p.selectOption('#match', 'today')
     await click(p, '#applySuggestion')
     assert.equal(await p.locator('[data-include]:checked').count(), 1)
